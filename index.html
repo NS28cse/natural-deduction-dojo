@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="自然演繹 (NJ / NK) の問題を毎回自動生成し、決定手続きで成否を確定して、あなたの証明を 1 行ずつ検査する練習アプリ" />
+    <title>自然演繹道場</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23b8432f'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='white' font-family='serif'%3E%E2%8A%A2%3C/text%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">⊢</span>
+        <div>
+          <h1>自然演繹道場</h1>
+          <p class="tagline">問題は毎回その場で組み立て、成否は決定手続きで確定する</p>
+        </div>
+      </div>
+      <div id="stats" class="stats" aria-live="polite"></div>
+    </header>
+
+    <main>
+      <section id="controls" class="card controls" aria-label="問題の設定">
+        <div class="control">
+          <span class="control-label">論理</span>
+          <div class="seg" data-group="logic" role="group" aria-label="論理">
+            <button type="button" data-v="NJ" title="直観主義論理: 背理法・排中律・二重否定除去は使えない">NJ 直観主義</button>
+            <button type="button" data-v="NK" title="古典論理: 背理法・排中律・二重否定除去も使える">NK 古典</button>
+          </div>
+        </div>
+        <div class="control">
+          <span class="control-label">難易度</span>
+          <div class="seg" data-group="level" role="group" aria-label="難易度">
+            <button type="button" data-v="1">入門</button>
+            <button type="button" data-v="2">標準</button>
+            <button type="button" data-v="3">難問</button>
+          </div>
+        </div>
+        <div class="control">
+          <span class="control-label">モード</span>
+          <div class="seg" data-group="mode" role="group" aria-label="モード">
+            <button type="button" data-v="prove" title="必ず証明できる問題が出る。証明を完成させる">証明する</button>
+            <button type="button" data-v="judge" title="証明できるかどうかを見抜く。できないなら反例を示す">成否を判定</button>
+          </div>
+        </div>
+        <button type="button" id="new-problem" class="primary">新しい問題 ↻</button>
+      </section>
+
+      <section id="problem" class="card problem" aria-live="polite"></section>
+
+      <section id="judge" class="card" hidden></section>
+
+      <section id="work" class="work" hidden>
+        <div class="card proof-card">
+          <div class="card-head">
+            <h2>証明</h2>
+            <div class="card-head-actions">
+              <button type="button" id="undo" class="ghost">1 手戻す</button>
+              <button type="button" id="reset" class="ghost">やり直す</button>
+            </div>
+          </div>
+          <p class="proof-help">行をクリックすると参照に加わります。縦線をクリックすると、その箱 (サブ証明) 全体を参照します。</p>
+          <div id="proof" class="proof" role="list"></div>
+          <div id="status" class="status" aria-live="polite"></div>
+        </div>
+
+        <div class="card editor" id="editor">
+          <div class="editor-block">
+            <div class="editor-label">参照 <span class="muted">(選んだ順)</span></div>
+            <div id="refs" class="refs"></div>
+          </div>
+
+          <div class="editor-block">
+            <label class="editor-label" for="formula">式 <span class="muted">(仮定・∨I・⊥E・LEM では必須。他の規則では空欄なら自動で求めます)</span></label>
+            <input id="formula" class="formula-input" type="text" autocomplete="off" spellcheck="false" placeholder="例: p -> (q & ~r)" />
+            <div id="preview" class="preview" aria-live="polite"></div>
+            <div id="symbols" class="symbols" aria-label="記号の入力">
+              <button type="button" data-sym="¬" title="否定 (~ ! でも可)">¬</button>
+              <button type="button" data-sym="∧" title="かつ (& でも可)">∧</button>
+              <button type="button" data-sym="∨" title="または (| でも可)">∨</button>
+              <button type="button" data-sym="→" title="ならば (-> でも可)">→</button>
+              <button type="button" data-sym="⊥" title="矛盾 (bot でも可)">⊥</button>
+              <button type="button" data-sym="(">(</button>
+              <button type="button" data-sym=")">)</button>
+            </div>
+          </div>
+
+          <div class="editor-block">
+            <div class="editor-label">箱 (サブ証明)</div>
+            <div class="row">
+              <button type="button" id="assume" class="accent">仮定を置く</button>
+              <button type="button" id="close-assume">閉じて次の仮定</button>
+              <button type="button" id="close">箱を閉じる</button>
+            </div>
+          </div>
+
+          <div class="editor-block">
+            <div class="editor-label">規則を適用</div>
+            <div id="rules" class="rules"></div>
+          </div>
+
+          <div id="message" class="message" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="solution" class="card" hidden></section>
+      <section id="certificate" class="card certificate"></section>
+
+      <section class="card help">
+        <details>
+          <summary>使い方と推論規則</summary>
+          <div id="help"></div>
+        </details>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      問題の表は持っていません。毎回、原子・結合子・部品式・罠のパーツを乱数で組み合わせて作り、真理値表と G4ip 証明探索で成否を確定し、模範解答は独立した検査カーネルで確かめてから出題します。
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
