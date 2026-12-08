@@ -1,0 +1,21 @@
+{
+  "name": "natural-deduction-dojo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "自然演繹道場: パーツの組み合わせで毎回問題を生成し、決定手続きで成否を確定する自然演繹練習アプリ",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "verify": "vite-node scripts/verify.ts"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-node": "^6.0.0",
+    "vitest": "^5.1.2"
+  }
+}
