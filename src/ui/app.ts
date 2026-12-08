@@ -40,6 +40,15 @@ interface Stats {
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 
+/** localStorage が使えない環境 (サンドボックスなど) でも動くように */
+function store(k: string, v: unknown): void {
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch {
+    /* 保存できなくても動作は続ける */
+  }
+}
+
 const STATS_KEY = 'nd-dojo-stats-v1';
 const PREFS_KEY = 'nd-dojo-prefs-v1';
 
@@ -90,8 +99,14 @@ export class App {
       problem = generate({ ...opts, seed: freshSeed() });
     }
     const id = problemId(problem.options);
-    if (decodeURIComponent(location.hash.slice(1)) !== id) history.replaceState(null, '', `#${id}`);
-    localStorage.setItem(PREFS_KEY, JSON.stringify({ logic: opts.logic, level: opts.level, mode: opts.mode }));
+    if (decodeURIComponent(location.hash.slice(1)) !== id) {
+      try {
+        history.replaceState(null, '', `#${id}`);
+      } catch {
+        location.hash = id;
+      }
+    }
+    store(PREFS_KEY, { logic: opts.logic, level: opts.level, mode: opts.mode });
     const atoms = sequentAtoms(problem.sequent);
     this.st = {
       problem,
@@ -209,9 +224,10 @@ export class App {
         this.renderStatus();
         if (this.st.showSolution) $('#solution').scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else if (act === 'copy-link') {
-        void navigator.clipboard?.writeText(location.href).then(() => {
-          el.textContent = 'コピーしました';
-        });
+        navigator.clipboard
+          ?.writeText(location.href)
+          .then(() => (el.textContent = 'コピーしました'))
+          .catch(() => (el.textContent = 'コピーできませんでした'));
       } else if (act === 'judge-yes' || act === 'judge-no') {
         this.answerJudge(act === 'judge-yes');
       } else if (act === 'toggle-atom') {
@@ -288,7 +304,7 @@ export class App {
   private bump(kind: 'proved' | 'judged', clean: boolean): void {
     this.stats[kind]++;
     this.stats.streak = clean ? this.stats.streak + 1 : 0;
-    localStorage.setItem(STATS_KEY, JSON.stringify(this.stats));
+    store(STATS_KEY, this.stats);
     this.renderStats();
   }
 
