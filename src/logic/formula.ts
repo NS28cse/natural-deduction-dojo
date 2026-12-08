@@ -1,8 +1,8 @@
 /**
  * 命題論理の論理式 (抽象構文木)・構文解析・表示。
  *
- * 結合子: ¬ ∧ ∨ → と定数 ⊥。
- * 優先順位 (強い順): ¬ > ∧ > ∨ > →。∧・∨ は左結合、→ は右結合。
+ * 結合子: ¬ ∧ ∨ ⇒ と定数 ⊥ (入力では → -> => も ⇒ として読む)。
+ * 優先順位 (強い順): ¬ > ∧ > ∨ > ⇒。∧・∨ は左結合、⇒ は右結合。
  * 表示では ∧・∨ の直下にある二項結合子は常に括弧で囲むので、
  * 表示された式は優先順位の知識がなくても一意に読める。
  */
@@ -43,7 +43,7 @@ export function equals(x: Formula, y: Formula): boolean {
   }
 }
 
-export const SYMBOL: Record<BinaryKind, string> = { and: '∧', or: '∨', imp: '→' };
+export const SYMBOL: Record<BinaryKind, string> = { and: '∧', or: '∨', imp: '⇒' };
 
 /** 正規の表示 (Unicode)。同じ構造の式は必ず同じ文字列になる。 */
 export function show(f: Formula): string {
@@ -58,7 +58,7 @@ export function show(f: Formula): string {
     case 'or':
       return `${showJunctArg(f.a)} ${SYMBOL[f.k]} ${showJunctArg(f.b)}`;
     case 'imp':
-      return `${f.a.k === 'imp' ? `(${show(f.a)})` : show(f.a)} → ${show(f.b)}`;
+      return `${f.a.k === 'imp' ? `(${show(f.a)})` : show(f.a)} ⇒ ${show(f.b)}`;
   }
 }
 
@@ -142,6 +142,7 @@ const OPERATORS: [string, Tok['t']][] = [
   ['\\/', 'or'],
   ['_|_', 'bot'],
   ['→', 'imp'],
+  ['⇒', 'imp'],
   ['⊃', 'imp'],
   ['∧', 'and'],
   ['&', 'and'],

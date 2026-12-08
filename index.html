@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="自然演繹 (NJ / NK) の問題を毎回自動生成し、決定手続きで成否を確定して、あなたの証明を 1 行ずつ検査する練習アプリ" />
+    <meta name="description" content="自然演繹 (NJ / NK) の証明木を、自動生成される問題で次々に組み立てて練習するアプリ" />
     <title>自然演繹道場</title>
-    <meta name="claude:search" content="自然演繹 (NJ・NK) の練習アプリ。問題は毎回パーツの組み合わせで自動生成され、真理値表と G4ip 証明探索で成否を確定する。フィッチ形式の証明エディタで行や箱をクリックして規則を適用し、検査カーネルが一行ずつ検査する。証明できない推論には反例を作って答える判定モードもある。" />
+    <meta name="claude:search" content="自然演繹の証明木を組み立てる練習アプリ。問題は毎回パーツの組み合わせで自動生成され、真理値表と G4ip 証明探索で証明可能と確定したものだけが出る。結論 Γ ⊢ A から上へ (Ax) (⇒I) (⇒E) (¬E) (PbC) などの規則をクリックで当てて木を伸ばし、検査カーネルが確かめる。お手本の木の再生やヒントもある。" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23b8432f'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='white' font-family='serif'%3E%E2%8A%A2%3C/text%3E%3C/svg%3E" />
   </head>
   <body>
@@ -14,7 +14,7 @@
         <span class="brand-mark" aria-hidden="true">⊢</span>
         <div>
           <h1>自然演繹道場</h1>
-          <p class="tagline">問題は毎回その場で組み立て、成否は決定手続きで確定する</p>
+          <p class="tagline">証明木を、次々に生まれる問題で組み立てる</p>
         </div>
       </div>
       <div id="stats" class="stats" aria-live="polite"></div>
@@ -25,8 +25,8 @@
         <div class="control">
           <span class="control-label">論理</span>
           <div class="seg" data-group="logic" role="group" aria-label="論理">
-            <button type="button" data-v="NJ" title="直観主義論理: 背理法・排中律・二重否定除去は使えない">NJ 直観主義</button>
-            <button type="button" data-v="NK" title="古典論理: 背理法・排中律・二重否定除去も使える">NK 古典</button>
+            <button type="button" data-v="NJ" title="直観主義論理: 背理法 (PbC) は使えない">NJ 直観主義</button>
+            <button type="button" data-v="NK" title="古典論理: 背理法 (PbC) も使える">NK 古典</button>
           </div>
         </div>
         <div class="control">
@@ -37,86 +37,57 @@
             <button type="button" data-v="3">難問</button>
           </div>
         </div>
-        <div class="control">
-          <span class="control-label">モード</span>
-          <div class="seg" data-group="mode" role="group" aria-label="モード">
-            <button type="button" data-v="prove" title="必ず証明できる問題が出る。証明を完成させる">証明する</button>
-            <button type="button" data-v="judge" title="証明できるかどうかを見抜く。できないなら反例を示す">成否を判定</button>
-          </div>
-        </div>
-        <button type="button" id="new-problem" class="primary">新しい問題 ↻</button>
+        <button type="button" id="next-problem" class="primary" title="ショートカット: N">次の問題 →</button>
       </section>
 
       <section id="problem" class="card problem" aria-live="polite"></section>
 
-      <section id="judge" class="card" hidden></section>
-
-      <section id="work" class="work" hidden>
-        <div class="card proof-card">
+      <section class="work">
+        <div class="card tree-card">
           <div class="card-head">
-            <h2>証明</h2>
+            <h2>証明木</h2>
             <div class="card-head-actions">
-              <button type="button" id="undo" class="ghost">1 手戻す</button>
+              <label class="toggle"><input type="checkbox" id="abbrev" checked /> 前提を Γ と書く</label>
+              <button type="button" id="zoom-out" class="ghost" aria-label="縮小">−</button>
+              <button type="button" id="zoom-in" class="ghost" aria-label="拡大">＋</button>
+              <button type="button" id="zoom-fit" class="ghost" title="木全体が枠に収まるように縮小">全体</button>
+              <button type="button" id="undo" class="ghost" title="ショートカット: Z">1 手戻す</button>
               <button type="button" id="reset" class="ghost">やり直す</button>
             </div>
           </div>
-          <p class="proof-help">行をクリックすると参照に加わります。縦線をクリックすると、その箱 (サブ証明) 全体を参照します。</p>
-          <div id="proof" class="proof" role="list"></div>
+          <p class="help-line">一番下の結論から上へ向かって木を伸ばします。「?」の付いた判断 (未定の目標) をクリックして選び、右の規則を当ててください。</p>
+          <div id="tree" class="tree-scroll"></div>
           <div id="status" class="status" aria-live="polite"></div>
         </div>
 
-        <div class="card editor" id="editor">
-          <div class="editor-block">
-            <div class="editor-label">参照 <span class="muted">(選んだ順)</span></div>
-            <div id="refs" class="refs"></div>
-          </div>
-
-          <div class="editor-block">
-            <label class="editor-label" for="formula">式 <span class="muted">(仮定・∨I・⊥E・LEM では必須。他の規則では空欄なら自動で求めます)</span></label>
-            <input id="formula" class="formula-input" type="text" autocomplete="off" spellcheck="false" placeholder="例: p -> (q & ~r)" />
-            <div id="preview" class="preview" aria-live="polite"></div>
-            <div id="symbols" class="symbols" aria-label="記号の入力">
-              <button type="button" data-sym="¬" title="否定 (~ ! でも可)">¬</button>
-              <button type="button" data-sym="∧" title="かつ (& でも可)">∧</button>
-              <button type="button" data-sym="∨" title="または (| でも可)">∨</button>
-              <button type="button" data-sym="→" title="ならば (-> でも可)">→</button>
-              <button type="button" data-sym="⊥" title="矛盾 (bot でも可)">⊥</button>
-              <button type="button" data-sym="(">(</button>
-              <button type="button" data-sym=")">)</button>
-            </div>
-          </div>
-
-          <div class="editor-block">
-            <div class="editor-label">箱 (サブ証明)</div>
-            <div class="row">
-              <button type="button" id="assume" class="accent">仮定を置く</button>
-              <button type="button" id="close-assume">閉じて次の仮定</button>
-              <button type="button" id="close">箱を閉じる</button>
-            </div>
-          </div>
-
-          <div class="editor-block">
-            <div class="editor-label">規則を適用</div>
+        <aside class="card panel" id="panel">
+          <div id="goal-box"></div>
+          <div class="panel-block">
+            <div class="panel-label">規則</div>
             <div id="rules" class="rules"></div>
           </div>
-
+          <div id="arg-box" class="panel-block" hidden></div>
           <div id="message" class="message" role="status" aria-live="polite"></div>
-        </div>
+          <div class="panel-block row">
+            <button type="button" id="hint">ヒント</button>
+            <button type="button" id="show-sample" class="ghost">お手本を再生</button>
+          </div>
+        </aside>
       </section>
 
-      <section id="solution" class="card" hidden></section>
+      <section id="sample" class="card" hidden></section>
       <section id="certificate" class="card certificate"></section>
 
       <section class="card help">
         <details>
-          <summary>使い方と推論規則</summary>
+          <summary>推論規則の一覧 (木の形)</summary>
           <div id="help"></div>
         </details>
       </section>
     </main>
 
     <footer class="site-footer">
-      問題の表は持っていません。毎回、原子・結合子・部品式・罠のパーツを乱数で組み合わせて作り、真理値表と G4ip 証明探索で成否を確定し、模範解答は独立した検査カーネルで確かめてから出題します。
+      問題の表は持っていません。毎回、原子・結合子・部品式のパーツを乱数で組み合わせて作り、真理値表と G4ip 証明探索で「証明できる」と確定したものだけを出題します。木の各ステップは独立した検査カーネルで確かめています。
     </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>

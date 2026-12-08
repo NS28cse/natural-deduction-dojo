@@ -1,4 +1,4 @@
 import './style.css';
-import { App } from './ui/app';
+import { TreeApp } from './ui/treeApp';
 
-new App().start();
+new TreeApp().start();

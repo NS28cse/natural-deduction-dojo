@@ -21,10 +21,11 @@ function randomFormula(rng: Rng, atoms: string[], d: number): Formula {
 
 describe('論理式の構文解析と表示', () => {
   it('いろいろな記法を受け付ける', () => {
-    expect(show(parse('p -> q -> r'))).toBe('p → q → r');
-    expect(show(parse('(p -> q) -> r'))).toBe('(p → q) → r');
+    expect(show(parse('p -> q -> r'))).toBe('p ⇒ q ⇒ r');
+    expect(show(parse('(p -> q) -> r'))).toBe('(p ⇒ q) ⇒ r');
+    expect(show(parse('P ⇒ Q → R'))).toBe('P ⇒ Q ⇒ R');
     expect(show(parse('~p & q | r'))).toBe('(¬p ∧ q) ∨ r');
-    expect(show(parse('p /\\ q \\/ ¬r => _|_'))).toBe('(p ∧ q) ∨ ¬r → ⊥');
+    expect(show(parse('p /\\ q \\/ ¬r => _|_'))).toBe('(p ∧ q) ∨ ¬r ⇒ ⊥');
     expect(show(parse('!(p & q)'))).toBe('¬(p ∧ q)');
     expect(equals(parse('p ∧ q ∧ r'), parse('(p ∧ q) ∧ r'))).toBe(true);
   });

@@ -80,7 +80,7 @@ export const LEVELS: Record<Level, LevelConfig & { name: string }> = {
   },
 };
 
-const ATOM_NAMES = ['p', 'q', 'r', 's'];
+const ATOM_NAMES = ['P', 'Q', 'R', 'S'];
 const MAX_ATTEMPTS = 8000;
 const SEARCH_BUDGET = 20_000;
 
@@ -142,7 +142,7 @@ function collectConnectives(f: Formula, acc: Set<string>): Set<string> {
       acc.add('¬');
       return collectConnectives(f.a, acc);
     default:
-      acc.add({ and: '∧', or: '∨', imp: '→' }[f.k]);
+      acc.add({ and: '∧', or: '∨', imp: '⇒' }[f.k]);
       collectConnectives(f.a, acc);
       return collectConnectives(f.b, acc);
   }

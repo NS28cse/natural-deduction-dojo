@@ -293,17 +293,17 @@ main {
   font-size: 26px;
   margin: 14px 0 6px;
   line-height: 1.5;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 14px;
 }
 .sequent .prem {
   white-space: nowrap;
 }
 .sequent .comma {
   color: var(--muted);
-  margin-left: -10px;
+}
+.sequent .ask {
+  font-family: var(--font);
+  font-size: 16px;
+  color: var(--ink-2);
 }
 .sequent .turnstile {
   color: var(--accent);
@@ -350,52 +350,151 @@ details summary {
 /* ---- 作業領域 ---- */
 .work {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(0, 1fr) 340px;
   gap: 14px;
   align-items: start;
 }
-@media (max-width: 880px) {
+@media (max-width: 980px) {
   .work {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
-.proof-help {
-  font-size: 12px;
+.card-head-actions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.toggle {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-right: 6px;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.help-line {
+  font-size: 13px;
   color: var(--muted);
-  margin: 4px 0 10px;
+  margin: 4px 0 8px;
+}
+.gamma {
+  font-style: italic;
+  font-family: var(--math);
+  color: var(--indigo);
+  font-weight: 600;
+}
+.gamma-def {
+  margin: 0;
+  font-family: var(--math);
+  font-size: 16px;
 }
 
-.proof {
-  font-family: var(--math);
-  font-size: 18px;
+/* ---- 証明木 ---- */
+.tree-scroll {
+  --tree-scale: 1;
+  overflow: auto;
   border-top: 1px solid var(--line);
-  padding-top: 6px;
+  border-bottom: 1px solid var(--line);
+  padding: 24px 12px 18px;
+  min-height: 180px;
+  max-height: 70vh;
+  display: flex;
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 18px 18px;
 }
-.proof.static {
-  font-size: 17px;
-  border-top: 0;
+.tree {
+  margin: auto auto 0;
+  width: max-content;
+  font-family: var(--math);
+  font-size: calc(17px * var(--tree-scale));
+  padding-right: 3em;
 }
-.row-line {
-  display: grid;
-  grid-template-columns: 2.4em auto minmax(0, 1fr) auto;
-  align-items: stretch;
-  min-height: 32px;
+.inf {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    'prems .'
+    'line label'
+    'judg .';
+  align-items: end;
+}
+.prems {
+  grid-area: prems;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 2.2em;
+  padding: 0 0.4em;
+}
+.rule-line {
+  grid-area: line;
+  border-top: 1.5px solid var(--ink);
+  margin: 3px 0;
+}
+.rule-label {
+  grid-area: label;
+  font-size: 0.72em;
+  color: var(--indigo);
+  padding-left: 0.3em;
+  white-space: nowrap;
+  transform: translateY(0.05em);
+  align-self: center;
+  font-weight: 600;
+}
+.judg {
+  grid-area: judg;
+  justify-self: center;
+  white-space: nowrap;
+  padding: 1px 6px;
   border-radius: 6px;
 }
-.row-line.selectable {
+.judg .vdash {
+  color: var(--accent);
+  margin: 0 0.1em;
+}
+.judg .hyp {
+  color: var(--ink-2);
+}
+.judg .sep {
+  color: var(--muted);
+}
+.inf.open {
+  grid-template-areas:
+    'prems .'
+    'judg .';
+}
+.inf.open > .judg {
+  border: 1.5px dashed var(--indigo);
+  background: var(--indigo-soft);
+}
+.goal-mark {
+  grid-area: prems;
+  justify-self: center;
+  color: var(--indigo);
+  font-family: var(--font);
+  font-size: 0.75em;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.inf.dead > .judg {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+.dead-mark {
+  color: var(--bad);
+}
+.judg[data-path] {
   cursor: pointer;
 }
-.row-line.selectable:hover .f {
-  background: var(--paper);
+.judg[data-path]:hover {
+  outline: 2px solid var(--line-strong);
 }
-.row-line.selected .f {
-  background: var(--select);
+.inf.selected > .judg {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
 }
-.row-line.inaccessible .f,
-.row-line.inaccessible .just {
-  opacity: 0.45;
-}
-.row-line.new .f {
+.inf.fresh > .judg {
   animation: flash 0.9s ease-out;
 }
 @keyframes flash {
@@ -403,112 +502,10 @@ details summary {
     background: var(--ok-soft);
   }
 }
-.num {
-  color: var(--muted);
-  font-family: var(--font);
-  font-size: 13px;
-  text-align: right;
-  padding-right: 10px;
-  align-self: center;
-  font-variant-numeric: tabular-nums;
-}
-.bars {
-  display: flex;
-}
-.bar {
-  width: 16px;
-  position: relative;
-  flex: none;
-}
-.bar::before {
-  content: '';
-  position: absolute;
-  left: 3px;
-  top: 0;
-  bottom: 0;
-  border-left: 2px solid var(--ink-2);
-}
-.bar.start::before {
-  top: 6px;
-}
-.bar.end::before {
-  bottom: 4px;
-}
-.bar.selectable {
-  cursor: pointer;
-}
-.bar.selectable:hover::before {
-  border-left-color: var(--accent);
-  border-left-width: 4px;
-}
-.bar.selected::before {
-  border-left-color: var(--accent);
-  border-left-width: 4px;
-}
-.bar.open::before {
-  border-left-style: dashed;
-  border-left-color: var(--indigo);
-}
-.row-line.box-start {
-  padding-top: 6px;
-}
-.f {
-  padding: 3px 8px;
-  border-radius: 6px;
-  align-self: center;
-  white-space: nowrap;
-  overflow-x: auto;
-}
-.row-line.assumption .f {
-  text-decoration: underline;
-  text-decoration-color: var(--ink-2);
-  text-underline-offset: 6px;
-  text-decoration-thickness: 1.5px;
-}
-.row-line.premise .f {
-  font-weight: 600;
-}
-.row-line.goal .f {
-  color: var(--ok);
-  font-weight: 600;
-}
-.just {
-  color: var(--ink-2);
-  font-family: var(--font);
-  font-size: 13px;
-  align-self: center;
-  white-space: nowrap;
-  padding-left: 12px;
-}
-.just .rule {
-  font-family: var(--math);
-  font-weight: 600;
-  color: var(--indigo);
-  margin-right: 4px;
-}
-.premise-line-sep {
-  border-bottom: 1px solid var(--line-strong);
-  margin: 2px 0 4px 2.4em;
-}
-.cursor-row {
-  display: grid;
-  grid-template-columns: 2.4em auto 1fr;
-  min-height: 26px;
-  color: var(--muted);
-  font-family: var(--font);
-  font-size: 12px;
-}
-.cursor-row .hint {
-  align-self: center;
-  padding-left: 8px;
-}
 
 .status {
-  margin-top: 12px;
+  margin-top: 10px;
   font-size: 14px;
-}
-.status .goal-line {
-  color: var(--ink-2);
 }
 .status .done {
   background: var(--ok-soft);
@@ -517,106 +514,67 @@ details summary {
   padding: 10px 12px;
   font-weight: 600;
 }
-.status-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 10px;
+.status .done .row {
+  margin-top: 8px;
 }
-.hint-box {
-  margin-top: 10px;
-  background: var(--indigo-soft);
-  border-radius: 8px;
-  padding: 10px 12px;
-  font-size: 14px;
-}
-.hint-box .proof {
-  font-size: 15px;
-  border-top: 0;
+.kbd {
+  font-family: var(--mono);
+  font-size: 11px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 0 4px;
+  margin-left: 4px;
+  opacity: 0.8;
 }
 
-/* ---- エディタ ---- */
-.editor {
+/* ---- 規則パネル ---- */
+.panel {
   display: flex;
   flex-direction: column;
   gap: 14px;
   position: sticky;
   top: 12px;
 }
-.editor-label {
+.panel-label {
   font-size: 12px;
   color: var(--ink-2);
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 6px;
-  display: block;
 }
-.refs {
-  min-height: 32px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-  font-size: 13px;
-}
-.ref-chip {
-  font-family: var(--mono);
-  background: var(--select);
-  border-radius: 6px;
-  padding: 1px 4px 1px 8px;
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-}
-.ref-chip button {
-  border: 0;
-  background: transparent;
-  padding: 0 4px;
-  line-height: 1;
-}
-.formula-input {
-  width: 100%;
-  font-family: var(--math);
-  font-size: 18px;
-  padding: 8px 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  background: var(--paper);
-  color: var(--ink);
-}
-.preview {
-  min-height: 22px;
-  font-size: 13px;
-  margin-top: 4px;
-  color: var(--muted);
-}
-.preview .ok {
-  font-family: var(--math);
-  font-size: 15px;
-  color: var(--ink);
-}
-.preview .err {
-  color: var(--bad);
-}
-.symbols {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-top: 6px;
-}
-.symbols button {
+.goal-judg {
   font-family: var(--math);
   font-size: 17px;
-  min-width: 38px;
-  padding: 2px 8px;
+  background: var(--paper);
+  border-radius: 8px;
+  padding: 6px 10px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.goal-judg .vdash {
+  color: var(--accent);
+}
+.ctx-list {
+  font-size: 13px;
+  margin: 8px 0;
+}
+.chip {
+  display: inline-block;
+  font-family: var(--math);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 0 7px;
+  margin: 0 4px 4px 0;
+  background: var(--paper);
 }
 .row {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+  align-items: center;
 }
 .rules {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
   gap: 6px;
 }
 .rules button {
@@ -639,9 +597,67 @@ details summary {
 .rules button.classical .sym {
   color: var(--accent);
 }
+.rules button.fits {
+  border-color: var(--indigo);
+  box-shadow: inset 0 0 0 1px var(--indigo);
+}
+.rules button.pending {
+  background: var(--indigo-soft);
+}
+.cands {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.cands button {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cand-f {
+  font-family: var(--math);
+  font-size: 16px;
+  font-weight: 600;
+}
+.cand-above {
+  font-family: var(--math);
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow-x: auto;
+}
+.arg-row input {
+  flex: 1 1 160px;
+}
+.formula-input {
+  font-family: var(--math);
+  font-size: 16px;
+  padding: 7px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.preview {
+  min-height: 20px;
+  font-size: 13px;
+  margin-top: 4px;
+  color: var(--muted);
+}
+.preview .ok {
+  font-family: var(--math);
+  color: var(--ink);
+}
+.preview .err {
+  color: var(--bad);
+}
 .message {
-  min-height: 24px;
   font-size: 14px;
+}
+.message:empty {
+  display: none;
 }
 .message .error {
   color: var(--bad);
@@ -651,81 +667,29 @@ details summary {
 }
 .message .info {
   color: var(--ink-2);
+  background: var(--paper);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.message .hint {
+  background: var(--indigo-soft);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.message b {
+  font-family: var(--math);
 }
 
-/* ---- 判定モード ---- */
-.judge-q {
-  font-size: 16px;
-  margin: 0 0 12px;
+/* ---- お手本 ---- */
+.sample-caption {
+  min-height: 2.6em;
+  margin: 6px 0;
 }
-.judge-buttons {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.judge-buttons button {
-  padding: 10px 20px;
-  font-size: 16px;
-}
-.verdict {
-  border-radius: 8px;
-  padding: 12px 14px;
-  margin: 12px 0;
-  font-weight: 600;
-}
-.verdict.ok {
-  background: var(--ok-soft);
-  color: var(--ok);
-}
-.verdict.bad {
-  background: var(--bad-soft);
-  color: var(--bad);
-}
-.verdict p {
-  font-weight: normal;
-  color: var(--ink);
-  margin: 6px 0 0;
-}
-.valuation {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 10px 0;
-}
-.valuation button {
-  font-family: var(--math);
-  font-size: 17px;
-  min-width: 92px;
-}
-.valuation button.t {
-  background: var(--ok-soft);
-  border-color: var(--ok);
-}
-.valuation button.f {
-  background: var(--bad-soft);
-  border-color: var(--bad);
-}
-.eval-table {
-  border-collapse: collapse;
-  font-size: 14px;
-  margin: 8px 0;
-}
-.eval-table td,
-.eval-table th {
-  border: 1px solid var(--line);
-  padding: 3px 10px;
-  text-align: left;
-}
-.eval-table td.formula {
+.sample-caption b {
   font-family: var(--math);
 }
-.eval-table .T {
-  color: var(--ok);
-  font-weight: 600;
-}
-.eval-table .F {
-  color: var(--bad);
-  font-weight: 600;
+.sample-controls {
+  margin-bottom: 8px;
 }
 
 /* ---- 判定の根拠 ---- */
@@ -787,24 +751,33 @@ details summary {
   padding-left: 18px;
 }
 
-/* ---- 使い方 ---- */
-.help-grid {
+/* ---- 規則の一覧 ---- */
+.schemas {
   display: grid;
-  grid-template-columns: max-content max-content 1fr;
-  gap: 4px 14px;
-  font-size: 14px;
-  margin-top: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 18px 14px;
+  margin: 12px 0;
 }
-.help-grid .sym {
+.schema {
   font-family: var(--math);
-  font-weight: 600;
-  color: var(--indigo);
+  font-size: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
-.help-grid .classical {
-  color: var(--accent);
+.schema .prems {
+  gap: 1.2em;
 }
-.help p,
-.help li {
+.schema .side {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.help p {
   font-size: 14px;
   color: var(--ink-2);
 }
